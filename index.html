@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0e14">
+<title>yahiazakiz browser</title>
+<style>
+:root{--bg:#0a0e14;--bar:#10161f;--tab:#161d28;--tab-on:#1f2937;--line:rgba(255,255,255,.09);--tx:#e8eef6;--mut:#8b98a9;--ac:#3b9eff;--bad:#ff9a9a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100%}
+#tabs{display:flex;align-items:flex-end;gap:2px;padding:6px 6px 0;background:var(--bar);overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:6px;min-width:110px;max-width:200px;padding:7px 8px 7px 12px;border-radius:10px 10px 0 0;background:var(--tab);color:var(--mut);border:0;white-space:nowrap}
+.tab.on{background:var(--tab-on);color:var(--tx)}
+.tab span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
+.tab i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;line-height:1}
+.tab i:hover{background:rgba(255,255,255,.14)}
+#newtab{width:30px;height:30px;margin-bottom:3px;border:0;border-radius:8px;background:transparent;font-size:18px;color:var(--mut)}
+#newtab:hover{background:rgba(255,255,255,.08)}
+#nav{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--tab-on);border-bottom:1px solid var(--line)}
+.ib{width:32px;height:32px;border:0;border-radius:8px;background:transparent;font-size:16px;color:var(--tx)}
+.ib:hover{background:rgba(255,255,255,.09)}
+.ib:disabled{opacity:.35;cursor:default}
+#url{flex:1;min-width:0;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font:inherit;outline:0}
+#url:focus{border-color:var(--ac);background:rgba(255,255,255,.09)}
+#stage{position:relative;flex:1;min-height:0}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse 80% 60% at 50% 38%,rgba(15,123,212,.14),transparent 70%)}
+.logo{width:60px;height:60px;border-radius:19px;background:linear-gradient(135deg,#0f7bd4,#3b9eff);display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff;box-shadow:0 12px 40px rgba(15,123,212,.35)}
+.home h1{margin:0;font-size:20px;font-weight:650}
+.home form{width:min(520px,92%)}
+.home input{width:100%;height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font:inherit;font-size:15px;outline:0}
+.home input:focus{border-color:var(--ac)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.quick button{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+.quick button:hover{background:rgba(255,255,255,.1)}
+#status{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--bg);z-index:5}
+#status.show{display:flex}
+#status .msg{max-width:420px;color:var(--mut)}
+#status .err{color:var(--bad);white-space:pre-wrap;max-width:620px}#status .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}#status .hint{max-width:620px;color:var(--mut);font-size:12px}
+.pill{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07)}
+.pill:hover{background:rgba(255,255,255,.12)}
+#settings{position:absolute;right:8px;top:6px;z-index:9;width:min(380px,calc(100% - 16px));padding:14px;border-radius:14px;border:1px solid var(--line);background:#121a25;box-shadow:0 18px 50px rgba(0,0,0,.5);display:none}
+#settings.show{display:block}
+#settings label{display:block;margin:0 0 6px;color:var(--mut);font-size:12px}
+#settings input{width:100%;height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font:inherit}
+#settings .row{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+@media (prefers-reduced-motion:no-preference){.tab,.ib,.pill{transition:background .12s}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="tabs"><button id="newtab" title="New tab" aria-label="New tab">+</button></div>
+  <div id="nav">
+    <button class="ib" id="back" title="Back" aria-label="Back">&#8592;</button>
+    <button class="ib" id="fwd" title="Forward" aria-label="Forward">&#8594;</button>
+    <button class="ib" id="reload" title="Reload" aria-label="Reload">&#8635;</button>
+    <button class="ib" id="home" title="Start page" aria-label="Start page">&#8962;</button>
+    <input id="url" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address" aria-label="Address">
+    <button class="ib" id="gear" title="Server settings" aria-label="Server settings">&#9881;</button>
+  </div>
+  <div id="stage">
+    <div id="status" class="show"><div class="logo">&#9678;</div><b>Starting Scramjet&hellip;</b><div class="msg" id="smsg">Registering the service worker and connecting to the Wisp server.</div></div>
+  </div>
+  <div id="settings" role="dialog" aria-label="Server settings">
+    <label for="wisp">Wisp server (wss://…)</label>
+    <input id="wisp" type="url" placeholder="wss://your-wisp-server.example/wisp/">
+    <div class="row"><button class="pill" id="wreset">Use default</button><button class="pill" id="wsave">Save &amp; reconnect</button></div>
+    <p id="wnote" style="margin:10px 0 0;color:var(--mut);font-size:12px"></p>
+  </div>
+</div>
+
+<script src="/scramjet/scramjet.js"></script>
+<script src="/controller/controller.api.js"></script>
+<script src="/libcurl/index.js"></script>
+<script>
+(function(){
+  "use strict";
+  var DEFAULT_WISP="wss://yahiazakiz-browser.onrender.com/wisp/";
+  var WK="yz-sj-wisp";
+  var $=function(id){return document.getElementById(id)};
+  var stage=$("stage"),statusEl=$("status"),smsg=$("smsg"),urlIn=$("url");
+  var controller=null,tabs=[],cur=null,nextId=1,UrlWatcher=null;
+
+  function lsGet(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+  function lsSet(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+  function validWisp(u){return /^wss?:\/\/[^\s]+$/i.test(u||"")}
+
+  function wispUrl(){
+    var q=new URLSearchParams(location.search).get("wisp");
+    if(/^wss:\/\/[^\s]+$/i.test(q||""))return q;   // the OS passes its own Wisp server here (not saved)
+    var s=lsGet(WK);return validWisp(s)?s:DEFAULT_WISP;
+  }
+
+  function showStatus(message,isErr,retry,help){
+    statusEl.className="show";
+    statusEl.innerHTML='<div class="logo">&#9678;</div><b>'+(isErr?"Scramjet could not start":"Starting Scramjet\\u2026")+'</b><div class="msg '+(isErr?"err":"")+'"></div><div class="actions"></div>';
+    statusEl.querySelector(".msg").textContent=message;
+    var actions=statusEl.querySelector(".actions");
+    if(retry){var b=document.createElement("button");b.className="pill";b.textContent="Try again";b.onclick=retry;actions.appendChild(b)}
+    if(help){
+      var open=document.createElement("button");open.className="pill";open.textContent="Open this page in a new tab";
+      open.onclick=function(){window.open(location.href,"_blank","noopener")};actions.appendChild(open);
+      var copy=document.createElement("button");copy.className="pill";copy.textContent="Copy page address";
+      copy.onclick=function(){
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(location.href).then(function(){copy.textContent="Copied"}).catch(function(){copy.textContent="Copy unavailable"});
+        }else{copy.textContent="Copy unavailable"}
+      };actions.appendChild(copy);
+      var hint=document.createElement("div");hint.className="hint";
+      hint.textContent="If this opened inside another app, open the copied address directly in Safari. Use a normal tab, not Private Browsing.";
+      statusEl.appendChild(hint);
+    }
+  }
+
+  // ---- address handling ----
+  function toUrl(v){
+    v=(v||"").trim();if(!v)return"";
+    if(/^[a-z][a-z0-9+.-]*:\/\//i.test(v))return v;
+    if(/^[^\s]+\.[a-z]{2,}([\/?#:].*)?$/i.test(v)&&!/\s/.test(v))return"https://"+v;
+    if(/^localhost(:\d+)?([\/?#].*)?$/i.test(v))return"http://"+v;
+    return"https://duckduckgo.com/?q="+encodeURIComponent(v);
+  }
+  function labelFor(u){try{return new URL(u).hostname.replace(/^www\./,"")||u}catch(e){return u||"New tab"}}
+  function normUrl(x){return typeof x==="string"?x:(x&&(x.href||x.url))||""}
+
+  // ---- tabs ----
+  function newTab(startUrl){
+    var t={id:nextId++,url:"",title:"New tab",frame:null,iframe:null,home:null,btn:null};
+    t.iframe=document.createElement("iframe");
+    t.iframe.title="Tab "+t.id;t.iframe.style.display="none";
+    t.iframe.setAttribute("allow","autoplay; clipboard-write; fullscreen; microphone; camera; geolocation");
+    t.iframe.setAttribute("allowfullscreen","");
+    stage.appendChild(t.iframe);
+    var plugins=[];
+    try{ if(UrlWatcher) plugins.push(new UrlWatcher(function(u){onUrl(t,normUrl(u))})) }catch(e){}
+    t.frame=controller.createFrame(t.iframe,{plugins:plugins});
+    t.home=makeHome(t);stage.appendChild(t.home);
+    t.btn=document.createElement("button");t.btn.className="tab";
+    t.btn.innerHTML="<span></span><i title='Close tab' aria-label='Close tab'>&times;</i>";
+    t.btn.firstChild.textContent=t.title;
+    t.btn.onclick=function(e){if(e.target.tagName==="I"){closeTab(t)}else{select(t)}};
+    $("tabs").insertBefore(t.btn,$("newtab"));
+    tabs.push(t);select(t);
+    if(startUrl)go(t,startUrl);
+    return t;
+  }
+  function makeHome(t){
+    var d=document.createElement("div");d.className="home";d.style.display="none";
+    d.innerHTML='<div class="logo">&#9678;</div><h1>yahiazakiz browser</h1><form><input type="text" placeholder="Search or enter address" aria-label="Search or enter address" autocomplete="off" spellcheck="false"></form><div class="quick"></div>';
+    var inp=d.querySelector("input");
+    d.querySelector("form").onsubmit=function(e){e.preventDefault();go(t,inp.value)};
+    var q=d.querySelector(".quick");
+    [["Wikipedia","https://en.wikipedia.org/"],["DuckDuckGo","https://duckduckgo.com/"],["Example","https://example.com/"]].forEach(function(p){
+      var b=document.createElement("button");b.type="button";b.textContent=p[0];b.onclick=function(){go(t,p[1])};q.appendChild(b)});
+    return d;
+  }
+  function select(t){
+    cur=t;
+    tabs.forEach(function(x){
+      var on=x===t;x.btn.classList.toggle("on",on);
+      x.iframe.style.display=on&&x.url?"block":"none";
+      x.home.style.display=on&&!x.url?"flex":"none";
+    });
+    urlIn.value=t.url||"";
+    if(!t.url){var i=t.home.querySelector("input");if(i)setTimeout(function(){i.focus()},0)}
+  }
+  function closeTab(t){
+    var i=tabs.indexOf(t);if(i<0)return;
+    try{t.iframe.remove();t.home.remove();t.btn.remove()}catch(e){}
+    tabs.splice(i,1);
+    if(!tabs.length){newTab();return}
+    if(cur===t)select(tabs[Math.max(0,i-1)]);
+  }
+  function setTitle(t,txt){t.title=txt||"New tab";t.btn.firstChild.textContent=t.title}
+  function onUrl(t,u){
+    if(!u)return;t.url=u;setTitle(t,labelFor(u));
+    if(cur===t&&document.activeElement!==urlIn)urlIn.value=u;
+  }
+  function go(t,input){
+    var u=toUrl(input);if(!u)return;
+    t.url=u;setTitle(t,labelFor(u));
+    t.frame.go(u);
+    if(cur===t)select(t);
+  }
+
+  // ---- toolbar ----
+  $("newtab").onclick=function(){newTab()};
+  $("back").onclick=function(){if(cur&&cur.url)try{cur.frame.back()}catch(e){}};
+  $("fwd").onclick=function(){if(cur&&cur.url)try{cur.frame.forward()}catch(e){}};
+  $("reload").onclick=function(){if(cur&&cur.url)try{cur.frame.reload()}catch(e){}};
+  $("home").onclick=function(){if(!cur)return;cur.url="";setTitle(cur,"New tab");try{cur.iframe.removeAttribute("src")}catch(e){}select(cur)};
+  urlIn.addEventListener("keydown",function(e){if(e.key==="Enter"&&cur){go(cur,urlIn.value);urlIn.blur()}});
+  urlIn.addEventListener("focus",function(){urlIn.select()});
+  document.addEventListener("keydown",function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==="l"){e.preventDefault();urlIn.focus()}
+    if((e.ctrlKey||e.metaKey)&&e.key==="t"){e.preventDefault();newTab()}
+  });
+
+  // ---- settings ----
+  var gear=$("gear"),panel=$("settings"),wisp=$("wisp"),wnote=$("wnote");
+  gear.onclick=function(){panel.classList.toggle("show");wisp.value=wispUrl();wnote.textContent=""};
+  $("wreset").onclick=function(){wisp.value=DEFAULT_WISP};
+  $("wsave").onclick=function(){
+    var v=wisp.value.trim();
+    if(!/^wss:\/\/[^\s]+$/i.test(v)){wnote.textContent="Use a full wss:// address.";return}
+    lsSet(WK,v);wnote.textContent="Saved. Reloading\u2026";setTimeout(function(){location.reload()},400);
+  };
+
+  // ---- boot ----
+  function loadUtils(){
+    return fetch("/manifest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(m){
+      if(!m||!m.utils)return;
+      return new Promise(function(res){var s=document.createElement("script");s.src="/"+m.utils;s.onload=res;s.onerror=res;document.head.appendChild(s)});
+    }).then(function(){
+      try{UrlWatcher=(window.$scramjetUtils&&window.$scramjetUtils.UrlWatcherPlugin)||null}catch(e){}
+    }).catch(function(){});
+  }
+  function boot(){
+    if(!window.isSecureContext){
+      showStatus("This page is not in a secure context. Open the HTTPS version of this site. Service Workers require HTTPS (localhost is the exception).",true,null,false);return;
+    }
+    if(!("serviceWorker" in navigator)){
+      showStatus("This browser context does not expose Service Workers. Scramjet cannot run in an embedded/in-app browser that blocks them. Open this address directly in Safari (a normal tab, not Private Browsing), or use Chrome on a computer or Android.",true,null,true);return;
+    }
+    if(!window.$scramjetController||!window.LibcurlTransport){
+      showStatus("Scramjet files are missing. Confirm the deployment publishes the complete dist folder, including /scramjet, /controller and /libcurl.",true,boot,false);return;
+    }
+    showStatus("Registering the service worker and connecting to "+wispUrl().replace(/^wss?:\/\//,"").split("/")[0]+"…",false,null,false);
+    var wurl=wispUrl();
+    var timeout=new Promise(function(_,reject){
+      setTimeout(function(){reject(new Error("Service Worker startup timed out. Check that /sw.js and /controller/controller.sw.js load, then reload."))},15000);
+    });
+    var startup=navigator.serviceWorker.register("/sw.js",{scope:"/"}).then(function(reg){
+      return Promise.race([navigator.serviceWorker.ready,timeout]).then(function(readyReg){
+        var active=navigator.serviceWorker.controller||(readyReg&&readyReg.active)||(reg&&reg.active);
+        if(!active)throw new Error("The Service Worker registered but is not active yet. Reload once; if it repeats, check /sw.js and its scope.");
+        return loadUtils().then(function(){
+          var C=window.$scramjetController.Controller;
+          controller=new C({
+            serviceworker:active,
+            transport:new window.LibcurlTransport.LibcurlClient({wisp:wurl})
+          });
+          return controller.wait();
+        });
+      });
+    });
+    Promise.race([startup,timeout]).then(function(){
+      statusEl.className="";
+      var p=new URLSearchParams(location.search).get("go");
+      newTab(p||"");
+    }).catch(function(e){
+      var message=(e&&e.message)||String(e);
+      var help=/security|denied|not allowed|service.?worker|unsupported|insecure/i.test(message);
+      showStatus(message+(help?"\n\nIf you are inside the YAHIAZAKIZ OS iframe or an in-app browser, open the browser's HTTPS address directly in Safari. Changing the Wisp server cannot remove this restriction.":""),true,boot,help);
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
