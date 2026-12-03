@@ -1,7 +1,0 @@
-{
-  "name": "halo-browser-heaven-edition",
-  "version": "1.0.1",
-  "private": true,
-  "description": "Halo Browser — Heaven Edition 1, a responsive browser-style web app shell deployed on Vercel.",
-  "type": "module"
-}
